@@ -13,6 +13,7 @@ func RunPipeline(cmds ...cmd) {
 	for i := range channels {
 		channels[i] = make(chan interface{})
 	}
+	close(channels[0])
 
 	wg := &sync.WaitGroup{}
 	for i := range workersCnt {
