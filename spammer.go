@@ -31,7 +31,12 @@ func SelectUsers(in, out chan interface{}) {
 	wg := &sync.WaitGroup{}
 
 	for val := range in {
-		email := val.(string)
+		email, ok := val.(string)
+		if !ok {
+			fmt.Printf("Expected type: string, received: %T\n", val)
+			continue
+		}
+
 		wg.Go(func() {
 			user := GetUser(email)
 			mu.Lock()
@@ -63,7 +68,12 @@ func SelectMessages(in, out chan interface{}) {
 	wg := &sync.WaitGroup{}
 	batch := make([]User, 0, GetMessagesMaxUsersBatch)
 	for val := range in {
-		user := val.(User)
+		user, ok := val.(User)
+		if !ok {
+			fmt.Printf("Expected type: User, received: %T\n", val)
+			continue
+		}
+
 		batch = append(batch, user)
 
 		if len(batch) == GetMessagesMaxUsersBatch {
@@ -86,7 +96,12 @@ func CheckSpam(in, out chan interface{}) {
 	wg := &sync.WaitGroup{}
 	locker := make(chan struct{}, HasSpamMaxAsyncRequests)
 	for val := range in {
-		msgId := val.(MsgID)
+		msgId, ok := val.(MsgID)
+		if !ok {
+			fmt.Printf("Expected type: MsgId, received: %T\n", val)
+			continue
+		}
+
 		locker <- struct{}{}
 		wg.Go(func() {
 			isSpam, err := HasSpam(msgId)
@@ -103,7 +118,12 @@ func CheckSpam(in, out chan interface{}) {
 func CombineResults(in, out chan interface{}) {
 	msgsData := make([]MsgData, 0)
 	for val := range in {
-		msgData := val.(MsgData)
+		msgData, ok := val.(MsgData)
+		if !ok {
+			fmt.Printf("Expected type: MsgData, received: %T\n", val)
+			continue
+		}
+
 		msgsData = append(msgsData, msgData)
 	}
 
