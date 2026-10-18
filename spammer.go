@@ -89,9 +89,8 @@ func CheckSpam(in, out chan interface{}) {
 		msgId := val.(MsgID)
 		locker <- struct{}{}
 		wg.Go(func() {
-			defer func() { <-locker }()
-
 			isSpam, err := HasSpam(msgId)
+			<-locker
 			if err == nil {
 				out <- MsgData{ID: msgId, HasSpam: isSpam}
 			}
